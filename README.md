@@ -1,184 +1,305 @@
 # 🐾 PAMS — Pet Adoption Management System
 
-A full-stack web application for managing pet adoptions, built with **Python (Flask)**, **SQLite**, and **Bootstrap 5**. This project demonstrates end-to-end database-driven application development, including relational schema design, CRUD operations, server-side validation, session-based authentication, and data export.
+A clean, database-driven web application for managing pet adoptions, built with **Flask**, **SQLite**, and **Bootstrap 5**. PAMS provides a polished public-facing adoption experience and a practical admin dashboard for managing pets, reviewing requests, and exporting records.
 
 ---
 
-## 🚀 Live Demo
+## Overview
 
-> Clone and run locally in under 2 minutes — see [Quick Start](#-quick-start).
+PAMS was designed as a compact full-stack project that demonstrates core software engineering and DBMS concepts in a real-world workflow:
+
+- relational database design
+- CRUD operations
+- server-side validation
+- authentication and protected routes
+- search and filtering
+- exportable operational data
+- clean UI for both users and administrators
+
+The application supports two primary roles:
+
+- **Visitors / adopters** can browse pets, filter listings, and submit adoption requests.
+- **Administrators** can log in, manage pets, review adoption requests, and export data to CSV.
 
 ---
 
-## ✨ Features
+## Key Features
 
-### Public (User-Facing)
-| Feature | Details |
-|---|---|
-| 🐾 **Browse Pets** | View all available pets with live search, species filter, and gender filter |
-| 🔍 **Search** | Full-text search across pet name, breed, and description |
-| 📋 **Adoption Form** | Multi-field form with server-side input validation (email regex, phone format, required fields) |
-| 🔄 **Duplicate Prevention** | Prevents the same user from submitting duplicate requests for the same pet |
-| 🏠 **Home Dashboard** | Live stats (total, available, adopted, pending) and recently added pets |
+### Public Features
+- Browse available pets with a clean card-based interface
+- Search by pet name, breed, or description
+- Filter pets by species and gender
+- View homepage statistics for total, available, adopted, and pending pets
+- Submit adoption requests through a structured form
+- Server-side validation for required fields and email format
+- Duplicate request prevention for the same adopter and pet
 
-### Admin Panel (Authenticated)
-| Feature | Details |
-|---|---|
-| 🔐 **Secure Login** | SHA-256 hashed passwords, session-based authentication, protected routes via decorator |
-| 📊 **Dashboard** | Aggregated KPIs and recent adoption request table |
-| ➕ **Add/Edit/Delete Pets** | Full CRUD with species dropdown, age validation, image URL support |
-| ✅ **Approve / Reject Requests** | One-click status management; pet status synced automatically |
-| 📥 **CSV Export** | Export all pets or all adoption requests as downloadable `.csv` files |
+### Admin Features
+- Secure admin login with session-based authentication
+- Dashboard with summary metrics
+- Add, edit, and delete pets
+- Review adoption requests by status
+- Approve or reject requests
+- Export pets and adoption requests as CSV files
 
 ### Technical Highlights
-- **Relational schema** with 4 normalized tables and enforced foreign keys (`PRAGMA foreign_keys = ON`)
-- **Database indexes** on `status`, `species`, and foreign key columns for query performance
-- **WAL journal mode** for improved concurrent read performance
-- **Parameterized SQL** throughout — no raw string interpolation (SQL injection safe)
-- **`g`-scoped DB connections** per Flask request with teardown cleanup
-- **Custom error pages** for 404 and 500
-- **Decorator-based auth guard** (`@admin_required`) for all admin routes
+- Flask-based backend with Jinja templating
+- SQLite database with foreign key enforcement
+- Normalized schema with separate tables for pets, users, and requests
+- Parameterized SQL queries for safer database access
+- Custom flash messages and validation feedback
+- Responsive layout using Bootstrap 5
 
 ---
 
-## 🧱 Architecture
+## Screenshots
 
-```
+### 1. Home Page
+Landing page with hero section, summary statistics, and recently added pets.
+
+![Home Page](images/0.png)
+
+### 2. Browse Pets
+Search and filter pets by species and gender.
+
+![Browse Pets](images/1.png)
+
+### 3. Adoption Form
+User-facing adoption request form for a selected pet.
+
+![Adoption Form](images/2.png)
+
+### 4. Validation Feedback
+Form validation messages displayed when required fields are missing or invalid.
+
+![Validation Feedback](images/3.png)
+
+### 5. Admin Login
+Simple admin authentication page.
+
+![Admin Login](images/4.png)
+
+### 6. Admin Dashboard
+Administrative overview with KPIs and quick actions.
+
+![Admin Dashboard](images/5.png)
+
+### 7. Adoption Requests Management
+Admin page for reviewing and managing adoption requests.
+
+![Adoption Requests](images/6.png)
+
+### 8. Manage Pets
+Admin interface for viewing, editing, and deleting pets.
+
+![Manage Pets](images/7.png)
+
+### 9. Add New Pet
+Form for adding new pets into the system.
+
+![Add Pet](images/8.png)
+
+---
+
+## Project Structure
+
+```text
 PAMS/
-├── app.py              # Flask routes, business logic, request handling
-├── database.py         # Schema init, indexes, seed data, connection helper
-├── requirements.txt    # Python dependencies
-├── petadoption.db      # SQLite database (auto-created on first run)
+├── app.py
+├── database.py
+├── requirements.txt
+├── petadoption.db
+├── images/
+│   ├── 0.png
+│   ├── 1.png
+│   ├── 2.png
+│   ├── 3.png
+│   ├── 4.png
+│   ├── 5.png
+│   ├── 6.png
+│   ├── 7.png
+│   └── 8.png
 ├── static/
-│   └── style.css       # Custom CSS (Playfair Display + DM Sans, CSS variables)
+│   └── style.css
 └── templates/
-    ├── base.html            # Shared layout, navbar, flash messages, footer
-    ├── home.html            # Landing page with stats + recent pets
-    ├── pets.html            # Browse page with search & filter
-    ├── adopt.html           # Adoption request form
-    ├── admin_login.html     # Admin authentication
-    ├── admin_dashboard.html # Admin KPI overview
-    ├── admin_pets.html      # Pet management table
-    ├── add_pet.html         # Add pet form
-    ├── edit_pet.html        # Edit pet form
-    ├── admin_requests.html  # Adoption request management
-    ├── 404.html             # Custom 404 page
-    └── 500.html             # Custom 500 page
-```
-
-### 3-Tier Architecture
-```
-┌──────────────────┐     HTTP      ┌──────────────────┐     SQL       ┌──────────────────┐
-│  Presentation    │ ◄──────────► │  Application     │ ◄──────────► │  Data Layer      │
-│  (HTML/CSS/JS)   │               │  (Flask/Python)  │               │  (SQLite)        │
-│  Bootstrap 5     │               │  app.py          │               │  4 Tables        │
-│  Jinja2 Templates│               │  database.py     │               │  FK Constraints  │
-└──────────────────┘               └──────────────────┘               └──────────────────┘
+    ├── base.html
+    ├── home.html
+    ├── pets.html
+    ├── adopt.html
+    ├── admin_login.html
+    ├── admin_dashboard.html
+    ├── admin_pets.html
+    ├── add_pet.html
+    ├── edit_pet.html
+    ├── admin_requests.html
+    ├── 404.html
+    └── 500.html
 ```
 
 ---
 
-## 🗄️ Database Schema (ERD Summary)
+## System Workflow
 
-```
-Users               Pets                  Adoption_Requests
-─────────────       ─────────────────     ────────────────────────
-user_id   PK        pet_id      PK        request_id  PK
-name                name                  user_id     FK → Users
-email     UNIQUE    species               pet_id      FK → Pets
-phone               breed                 request_date
-address             age                   status  (Pending/Approved/Rejected)
-created_at          gender                notes
-                    description           UNIQUE(user_id, pet_id)
-                    image_url
-                    status  (Available/Pending/Adopted)
-                    added_on
-```
+### Public User Flow
+1. User visits the homepage.
+2. User browses or filters available pets.
+3. User selects a pet and opens the adoption form.
+4. User submits adoption details.
+5. The request is stored for administrative review.
 
-**Normalization:** Schema is in **3NF** — no transitive dependencies; each non-key attribute depends only on the primary key. Adoption data is separated from user and pet data to avoid update anomalies.
+### Admin Flow
+1. Admin logs in through the secure login page.
+2. Admin accesses the dashboard and reviews platform statistics.
+3. Admin can manage pets through create, update, and delete operations.
+4. Admin reviews adoption requests and updates their status.
+5. Admin exports records when needed.
 
 ---
 
-## ⚙️ Quick Start
+## Database Design
+
+The project follows a relational structure with separate entities for pets, adopters, and adoption requests.
+
+### Main Tables
+- **users**
+  - stores adopter information such as name, email, phone, and address
+- **pets**
+  - stores pet details such as name, species, breed, age, gender, status, and image
+- **adoption_requests**
+  - stores the relationship between users and pets along with request status and notes
+
+### Design Notes
+- foreign keys preserve relationships between tables
+- unique constraints help prevent duplicate submissions
+- normalized design reduces redundancy and improves maintainability
+
+---
+
+## Quick Start
 
 ### Prerequisites
-- Python 3.9+
+- Python 3.9 or later
 - pip
 
-### Setup
+### Installation
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/yourusername/Mini-Project-DBMS.git
-cd Mini-Project-DBMS
+git clone https://github.com/yourusername/pams.git
+cd pams
 
-# 2. Create and activate virtual environment
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+source venv/bin/activate
+```
 
-# 3. Install dependencies
+For Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
 
-# 4. Run the app (database is auto-initialized on first run)
+Run the application:
+
+```bash
 python app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
+Open the application in your browser:
 
-### Default Admin Credentials
+```text
+http://127.0.0.1:5000
+```
+
+---
+
+## Default Admin Credentials
+
+Use the default credentials below for local testing only:
+
 | Field | Value |
 |---|---|
-| URL | `/admin/login` |
 | Username | `admin` |
 | Password | `admin123` |
 
-> ⚠️ Change these before any public deployment.
+> Change the default credentials before deploying the project anywhere public.
 
 ---
 
-## 🔒 Security Practices Implemented
+## Validation and Safety Measures
 
-- **Password hashing** — SHA-256 (upgrade to `bcrypt` for production)
-- **Parameterized queries** — all SQL uses `?` placeholders, not f-strings
-- **CSRF awareness** — secret key set for session integrity
-- **Input validation** — server-side regex checks on email and phone
-- **Auth decorator** — all admin routes protected via `@admin_required`
-- **FK enforcement** — `PRAGMA foreign_keys = ON` prevents orphan records
+The project includes several basic safeguards suitable for an academic or mini-project setting:
+
+- required field validation
+- email format checking
+- duplicate request prevention
+- session-based route protection for admin pages
+- hashed admin password storage
+- parameterized database queries
 
 ---
 
-## 🛠️ Tech Stack
+## Export Functionality
+
+The admin panel supports CSV export for:
+
+- pet records
+- adoption request records
+
+This makes the project useful for simple reporting, archival, and review workflows.
+
+---
+
+## Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Python 3, Flask 3 |
-| Database | SQLite 3 (via `sqlite3` stdlib) |
-| Frontend | HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons |
+| Backend | Python, Flask |
+| Frontend | HTML, CSS, Bootstrap 5 |
 | Templating | Jinja2 |
-| Data Export | Python `csv` module (stdlib) |
-| Fonts | Google Fonts (Playfair Display, DM Sans) |
+| Database | SQLite |
+| Icons / UI | Bootstrap Icons |
+| Export | CSV via Python standard library |
 
 ---
 
-## 📈 Possible Extensions
+## Why This Project Matters
 
-- [ ] Flask-Login for proper session management
-- [ ] bcrypt for password hashing
-- [ ] Image upload (store to `/static/uploads/`, save path in DB)
-- [ ] Email notification on request approval (Flask-Mail)
-- [ ] Pagination on pet listings
-- [ ] Admin analytics chart (Chart.js + aggregation queries)
-- [ ] Migrate to PostgreSQL with SQLAlchemy ORM for production scale
-- [ ] Deploy to Render or Railway (free tier)
+PAMS is a strong academic and portfolio project because it combines:
 
----
+- database design
+- backend logic
+- frontend usability
+- form handling
+- role-based access control
+- practical admin workflows
 
-## 👩‍💻 Author
-
-Built as a DBMS mini-project demonstrating relational database design, full-stack web development, and software engineering best practices.
+It demonstrates how a structured DBMS mini-project can be turned into a usable web application rather than remaining a purely theoretical exercise.
 
 ---
 
-## 📄 License
+## Possible Future Improvements
 
-MIT License — free to use, modify, and distribute.
+- file upload support for pet images
+- pagination for large pet catalogs
+- email notifications for request approval or rejection
+- stronger password hashing with `bcrypt`
+- role expansion beyond a single admin
+- analytics charts for adoption trends
+- deployment using Docker or a cloud platform
+
+---
+
+## License
+
+This project is intended for educational and portfolio use. Add a formal license such as **MIT** if you plan to publish or distribute it publicly.
+
+---
+
+## Author
+
+Developed as a full-stack DBMS mini-project focused on practical pet adoption management with Flask and SQLite.
